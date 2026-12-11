@@ -823,7 +823,7 @@
     if (changeRegionButton) changeRegionButton.addEventListener("click", () => moveToStep(4));
     const checkoutButton = content.querySelector("#parts-checkout-button");
     if (checkoutButton) {
-      checkoutButton.addEventListener("click", () => window.dispatchEvent(new Event("partpilot:open-cart")));
+      checkoutButton.addEventListener("click", () => window.dispatchEvent(new Event("partpilot:open-checkout")));
     }
     content.querySelectorAll("[data-add-part]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -946,7 +946,7 @@
   }
 
   document.getElementById("start-over").addEventListener("click", resetWizard);
-  pageCart.addEventListener("click", () => window.dispatchEvent(new Event("partpilot:open-cart")));
+  pageCart.addEventListener("click", () => window.dispatchEvent(new Event("partpilot:open-checkout")));
   window.addEventListener("partpilot:cart-updated", (event) => {
     updatePageCartCount(event.detail && event.detail.count);
   });

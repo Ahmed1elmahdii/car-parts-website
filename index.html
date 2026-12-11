@@ -10,8 +10,10 @@
   <link rel="icon" href="./assets/partpilot-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./chatbot.css">
+  <link rel="stylesheet" href="./checkout.css">
   <script defer src="./script.js"></script>
   <script defer src="./chatbot.js"></script>
+  <script defer src="./checkout.js"></script>
 </head>
 <body>
   <!-- Page header and live data-source status -->
@@ -125,6 +127,105 @@
         </div>
       </section>
     </div>
+
+  <section class="checkout-overlay" id="checkout-overlay" role="dialog" aria-modal="true" aria-labelledby="checkout-title" aria-describedby="checkout-demo-note" hidden>
+    <div class="checkout-panel">
+      <header class="checkout-header">
+        <div>
+          <p class="checkout-eyebrow" data-checkout-copy="demoLabel">Demo checkout</p>
+          <h2 id="checkout-title" data-checkout-copy="title">Complete your order</h2>
+        </div>
+        <button class="checkout-close" id="checkout-close" type="button" aria-label="Close checkout" data-checkout-aria="close" data-checkout-copy="closeMark">×</button>
+      </header>
+      <p class="checkout-demo-note" id="checkout-demo-note" data-checkout-copy="demoNote">Demo only. No order will be sent and no payment will be taken.</p>
+      <div class="checkout-layout">
+        <form class="checkout-form" id="checkout-form">
+          <section class="checkout-section">
+            <h3 data-checkout-copy="contactHeading">Contact and delivery</h3>
+            <div class="checkout-fields">
+              <label class="checkout-field checkout-field--wide">
+                <span data-checkout-copy="fullName">Full name</span>
+                <input name="fullName" type="text" autocomplete="name" required maxlength="100">
+              </label>
+              <label class="checkout-field">
+                <span data-checkout-copy="phone">Mobile number</span>
+                <input name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="8" maxlength="24">
+              </label>
+              <label class="checkout-field">
+                <span data-checkout-copy="governorate">Governorate</span>
+                <input name="governorate" type="text" autocomplete="address-level1" required maxlength="80">
+              </label>
+              <label class="checkout-field">
+                <span data-checkout-copy="area">Area or district</span>
+                <input name="area" type="text" autocomplete="address-level2" required maxlength="100">
+              </label>
+              <label class="checkout-field checkout-field--wide">
+                <span data-checkout-copy="address">Street, building and apartment</span>
+                <textarea name="address" autocomplete="street-address" required rows="3" maxlength="300"></textarea>
+              </label>
+              <label class="checkout-field checkout-field--wide">
+                <span data-checkout-copy="directions">Delivery directions (optional)</span>
+                <textarea name="directions" rows="2" maxlength="300"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <fieldset class="checkout-section checkout-choice-group">
+            <legend data-checkout-copy="paymentHeading">Payment method</legend>
+            <label class="checkout-choice">
+              <input type="radio" name="payment" value="paymob-demo" checked>
+              <span><strong data-checkout-copy="paymob">Paymob online payment</strong><small data-checkout-copy="paymobNote">Demo preview only — no card details or payment are collected.</small></span>
+            </label>
+            <label class="checkout-choice">
+              <input type="radio" name="payment" value="cod-demo">
+              <span><strong data-checkout-copy="cashOnDelivery">Cash on delivery</strong><small data-checkout-copy="cashNote">Demo selection only — no order is submitted.</small></span>
+            </label>
+          </fieldset>
+
+          <fieldset class="checkout-section checkout-choice-group">
+            <legend data-checkout-copy="deliveryHeading">Delivery time</legend>
+            <label class="checkout-choice checkout-choice--compact">
+              <input type="radio" name="delivery" value="immediate" checked>
+              <span data-checkout-copy="deliverSoon">As soon as possible</span>
+            </label>
+            <label class="checkout-choice checkout-choice--compact">
+              <input type="radio" name="delivery" value="scheduled">
+              <span data-checkout-copy="schedule">Choose a delivery time</span>
+            </label>
+            <label class="checkout-field checkout-field--wide checkout-schedule-field" id="checkout-schedule-field" hidden>
+              <span data-checkout-copy="scheduleLabel">Preferred date and time</span>
+              <input name="deliveryAt" id="checkout-delivery-at" type="datetime-local">
+              <small data-checkout-copy="scheduleHint">Choose a future time in your device’s local time zone.</small>
+            </label>
+          </fieldset>
+
+          <div class="checkout-form-actions">
+            <button class="button button-outline" id="checkout-cancel" type="button" data-checkout-copy="cancel">Continue shopping</button>
+            <button class="button button-primary" id="checkout-submit" type="submit" data-checkout-copy="placeOrder">Place demo order</button>
+          </div>
+        </form>
+
+        <aside class="checkout-summary" aria-labelledby="checkout-summary-title">
+          <h3 id="checkout-summary-title" data-checkout-copy="summaryTitle">Order summary</h3>
+          <div class="checkout-items" id="checkout-items"></div>
+          <p class="checkout-empty" id="checkout-empty" data-checkout-copy="emptyCart" hidden>Your cart is empty. Add a part before checkout.</p>
+          <div class="checkout-totals">
+            <div><span data-checkout-copy="subtotal">Subtotal</span><strong id="checkout-subtotal"></strong></div>
+            <div><span data-checkout-copy="deliveryFee">Delivery fee</span><strong id="checkout-delivery-fee"></strong></div>
+            <div class="checkout-total"><span data-checkout-copy="total">Total</span><strong id="checkout-total"></strong></div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="checkout-confirmation" id="checkout-confirmation" tabindex="-1" hidden>
+        <span class="checkout-confirmation-mark" aria-hidden="true">✓</span>
+        <h3 data-checkout-copy="confirmationTitle">Demo checkout complete</h3>
+        <p data-checkout-copy="confirmationBody">This was only a preview. No order was submitted, no payment was taken, and your address was not saved.</p>
+        <p class="checkout-confirmation-payment" id="checkout-confirmation-payment"></p>
+        <button class="button button-primary" id="checkout-done" type="button" data-checkout-copy="done">Continue shopping</button>
+      </section>
+    </div>
+  </section>
 
   <template id="car-diagram-template">
     <div id="car-diagram-container" role="group">

@@ -98,6 +98,8 @@ car-parts-app/
 ├── script.js
 ├── chatbot.css
 ├── chatbot.js
+├── checkout.css
+├── checkout.js
 ├── start.bat
 ├── manifest.json
 ├── bot.py
@@ -175,7 +177,7 @@ Keep all the files in `assets/models/`; the app expects the local vehicle photos
 
 ## Chat assistant
 
-The results cards have an **Add to cart** button for available parts; out-of-stock parts cannot be added. Matching Chinese and Japanese/Korean supplier offers are grouped under each part with distinct colors. After adding a part, use **Review cart & checkout** on the results page (or the header cart) to continue in the embedded assistant. The assistant uses the same loaded CSV/demo catalogue, can also guide users through brand, model, year, and region selection, and calculates a demo bill with a 50 EGP delivery fee. The shared catalogue contains both supplier price variants for the workbook's 21 Mitsubishi, Hyundai, Kia, and Nissan model generations (1,260 price rows). `stock_status` is marked `Check availability` because the workbook does not supply live stock. Prices are estimates from the workbook, not verified live supplier quotes; confirm fitment, price, and availability before ordering. At checkout, users can choose immediate delivery or select a future date and time. The checkout address and schedule are used only in the current page session. Driver search and order confirmation are simulated; no payment is taken and no real order or delivery is submitted.
+Available parts can be added to the shared cart from either the results page or the optional chat assistant. The header cart opens the same checkout form without opening chat; checkout from chat opens that form too. Users can preview contact and delivery details, choose a simulated Paymob or cash-on-delivery option, select immediate or scheduled delivery, and review a 50 EGP delivery fee. This is a front-end demo only: it does not submit or save orders, send addresses to a server, charge payments, or collect card details. Do not enter real personal or payment information. A live store requires a secure backend and a payment-provider integration; GitHub Pages alone cannot accept or verify payments. Prices are estimates rather than live supplier quotes, and the catalogue marks stock as `Check availability`.
 
 ## CSV format
 
@@ -214,7 +216,8 @@ If the CSV is empty, cannot be loaded, or contains no valid rows, the app uses g
 - `style.css` — responsive visual styling
 - `script.js` — CSV loading, sample fallback, wizard, part filtering, and read-only catalogue API
 - `chatbot.css` — floating chat layout and WhatsApp-inspired styling
-- `chatbot.js` — chat flow, suggestions, cart, and demo checkout
+- `chatbot.js` — chat flow, suggestions, and shared in-memory cart
+- `checkout.css` and `checkout.js` — bilingual, demo-only checkout shared by the page and chat
 - `manifest.json` — standalone home-screen app metadata
 - `parts_database.csv` — active Egyptian-market price catalogue sourced from the supplied workbook
 - `assets/partpilot-mark.svg` — generic app mark

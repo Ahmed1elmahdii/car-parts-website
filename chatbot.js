@@ -43,22 +43,8 @@
       emptyCart: "Your cart is empty. Choose a car and part first.",
       cartTitle: "Your cart ({count} item(s))", cartEmpty: "Your cart is empty.",
       checkoutEmpty: "Add at least one available part before checkout.",
-      cartContinue: "Continue shopping", addressPrompt: "Please provide your delivery address (Area, Street, Building).",
-      addressInvalid: "Please include your area, street, and building so the delivery address is complete.",
-      deliveryChoicePrompt: "When would you like your parts delivered?",
-      deliverNow: "Deliver immediately", chooseDeliveryTime: "Choose delivery time",
-      schedulePrompt: "Select your preferred delivery date and time:",
-      scheduleLabel: "Preferred delivery time", scheduleConfirm: "Confirm delivery time",
-      scheduleHint: "Choose a future date and time in your device's local time zone.",
-      scheduleInvalid: "Please choose a valid future delivery time.",
-      scheduleUsePicker: "Please use the date and time picker above.",
-      immediateLabel: "As soon as possible",
-      deliveryTime: "Delivery time",
-      scheduleConfirmation: "Your delivery is scheduled for {time}.\n\nDemo only — no order was placed.",
-      billTitle: "Order summary",
-      subtotal: "Subtotal", delivery: "Delivery fee", total: "Total",
-      searching: "Searching for a driver nearby...",
-      driverFound: "Driver found! 🏍️ Ahmed will deliver your parts within 1 hour. Order confirmed!\n\nDemo simulation only — no real order or delivery was booked.",
+      demoOrderComplete: "Demo checkout complete. No order was submitted and no payment was taken.",
+      cartContinue: "Continue shopping", subtotal: "Subtotal",
       newOrder: "Your demo cart has been cleared. What is your car brand?",
       fallbackBrand: "There are no vehicles in the catalogue yet.",
       itemCount: "{count} item(s)"
@@ -82,38 +68,21 @@
       emptyCart: "سلتك فارغة. اختر سيارة وقطعة أولًا.",
       cartTitle: "سلتك ({count} قطعة)", cartEmpty: "سلتك فارغة.",
       checkoutEmpty: "أضف قطعة واحدة متاحة على الأقل قبل إتمام الشراء.",
-      cartContinue: "متابعة التسوق", addressPrompt: "أرسل عنوان التوصيل (المنطقة، الشارع، رقم المبنى).",
-      addressInvalid: "يُرجى كتابة المنطقة والشارع ورقم المبنى لاستكمال عنوان التوصيل.",
-      deliveryChoicePrompt: "متى ترغب في استلام القطع؟",
-      deliverNow: "توصيل فوري", chooseDeliveryTime: "اختيار موعد للتوصيل",
-      schedulePrompt: "اختر التاريخ والوقت المناسبين للتوصيل:",
-      scheduleLabel: "موعد التوصيل المفضل", scheduleConfirm: "تأكيد موعد التوصيل",
-      scheduleHint: "اختر تاريخًا ووقتًا في المستقبل حسب التوقيت المحلي لجهازك.",
-      scheduleInvalid: "يُرجى اختيار موعد توصيل صالح في المستقبل.",
-      scheduleUsePicker: "يُرجى استخدام أداة اختيار التاريخ والوقت أعلاه.",
-      immediateLabel: "في أقرب وقت ممكن",
-      deliveryTime: "موعد التوصيل",
-      scheduleConfirmation: "تم تحديد موعد التوصيل في {time}.\n\nهذه محاكاة فقط — لم يتم تسجيل طلب حقيقي.",
-      billTitle: "ملخص الطلب",
-      subtotal: "المجموع الفرعي", delivery: "رسوم التوصيل", total: "الإجمالي",
-      searching: "جارٍ البحث عن سائق قريب...",
-      driverFound: "تم العثور على سائق! 🏍️ سيوصل أحمد قطعك خلال ساعة. تم تأكيد الطلب!\n\nمحاكاة تجريبية فقط — لم يتم تسجيل طلب أو توصيل حقيقي.",
+      demoOrderComplete: "اكتملت تجربة الطلب. لم يتم إرسال طلب أو تحصيل أي مبلغ.",
+      cartContinue: "متابعة التسوق", subtotal: "المجموع الفرعي",
       newOrder: "تم مسح سلة التجربة. ما ماركة سيارتك؟",
       fallbackBrand: "لا توجد سيارات في الكتالوج حتى الآن.",
       itemCount: "{count} قطعة"
     }
   };
 
-  // The cart and address live only in this page session; no order is submitted.
+  // The cart lives only in this page session; checkout does not submit an order.
   const chatState = {
     currentStep: "brand",
     selectedBrand: null,
     selectedModel: null,
     selectedYear: null,
     selectedRegion: null,
-    deliveryAddress: "",
-    deliveryMode: null,
-    deliveryAt: null,
     cart: [],
     rows: [],
     language: app.getLanguage(),
@@ -211,23 +180,15 @@
       checkout: t("checkout"),
       shop: t("shopMore"),
       start: t("startOver"),
-      continue: t("cartContinue"),
-      deliverNow: t("deliverNow"),
-      schedule: t("chooseDeliveryTime")
+      continue: t("cartContinue")
     };
     const values = {
       checkout: "__checkout",
       shop: "__shop_more",
       start: "__start_over",
-      continue: "__continue",
-      deliverNow: "__deliver_now",
-      schedule: "__schedule_delivery"
+      continue: "__continue"
     };
     return { label: labels[action], value: values[action] };
-  }
-
-  function deliveryOptions() {
-    return [actionOption("deliverNow"), actionOption("schedule")];
   }
 
   function suggestionsForStep() {
@@ -235,13 +196,11 @@
     if (chatState.currentStep === "model") return optionsForModels();
     if (chatState.currentStep === "year") return optionsForYears();
     if (chatState.currentStep === "region") return optionsForRegions();
-    if (chatState.currentStep === "delivery_method") return deliveryOptions();
     if (chatState.currentStep === "parts") {
       return chatState.cart.length
         ? [actionOption("checkout"), actionOption("shop")]
         : [];
     }
-    if (chatState.currentStep === "complete") return [actionOption("start")];
     return [];
   }
 
@@ -363,6 +322,9 @@
     elements.cartCount.textContent = String(count);
     elements.cart.setAttribute("aria-label", `${t("cart")} (${count})`);
     window.dispatchEvent(new CustomEvent("partpilot:cart-updated", { detail: { count } }));
+    if (chatState.initialized && !chatState.busy) {
+      renderSuggestions(suggestionsForStep());
+    }
   }
 
   function groupPartOffers(parts) {
@@ -504,137 +466,12 @@
     if (!elements.window.hidden) elements.input.focus();
   }
 
-  function appendBill() {
-    const subtotal = chatState.cart.reduce((sum, item) => sum + item.price_egp, 0);
-    const deliveryFee = 50;
-    const bill = document.createElement("section");
-    bill.className = "chat-bill";
-    const title = document.createElement("h3");
-    title.textContent = t("billTitle");
-    const lines = document.createElement("div");
-    lines.className = "chat-bill-lines";
-    chatState.cart.forEach((item) => {
-      const line = document.createElement("div");
-      line.className = "chat-bill-line";
-      const label = document.createElement("span");
-      label.textContent = formatPartLabel(item);
-      const value = document.createElement("span");
-      value.textContent = formatPrice(item.price_egp);
-      line.append(label, value);
-      lines.append(line);
-    });
-    const deliveryLine = document.createElement("div");
-    deliveryLine.className = "chat-bill-line";
-    const deliveryLabel = document.createElement("span");
-    deliveryLabel.textContent = t("deliveryTime");
-    const deliveryValue = document.createElement("span");
-    deliveryValue.textContent = chatState.deliveryMode === "scheduled"
-      ? formatDeliveryTime(chatState.deliveryAt)
-      : t("immediateLabel");
-    deliveryLine.append(deliveryLabel, deliveryValue);
-    lines.append(deliveryLine);
-
-    const totals = document.createElement("div");
-    totals.className = "chat-bill-totals";
-    [
-      [t("subtotal"), formatPrice(subtotal), false],
-      [t("delivery"), formatPrice(deliveryFee), false],
-      [t("total"), formatPrice(subtotal + deliveryFee), true]
-    ].forEach(([labelText, valueText, grandTotal]) => {
-      const line = document.createElement("div");
-      line.className = `chat-bill-total${grandTotal ? " is-grand" : ""}`;
-      const label = document.createElement("span");
-      label.textContent = labelText;
-      const value = document.createElement("span");
-      value.textContent = valueText;
-      line.append(label, value);
-      totals.append(line);
-    });
-    bill.append(title, lines, totals);
-    elements.messages.append(bill);
-    scrollMessagesToBottom();
-  }
-
-  function localDateTimeValue(date) {
-    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-    return localDate.toISOString().slice(0, 16);
-  }
-
-  function formatDeliveryTime(value) {
-    return new Intl.DateTimeFormat(chatState.language === "ar" ? "ar-EG" : "en-EG", {
-      dateStyle: "medium",
-      timeStyle: "short"
-    }).format(new Date(value));
-  }
-
-  function appendSchedulePicker() {
-    const form = document.createElement("form");
-    form.className = "chat-schedule-card";
-    const label = document.createElement("label");
-    label.textContent = t("scheduleLabel");
-    const picker = document.createElement("input");
-    picker.type = "datetime-local";
-    picker.lang = chatState.language;
-    picker.required = true;
-    picker.min = localDateTimeValue(new Date(Date.now() + 5 * 60 * 1000));
-    const hint = document.createElement("p");
-    hint.textContent = t("scheduleHint");
-    const confirm = document.createElement("button");
-    confirm.className = "chat-add-button";
-    confirm.type = "submit";
-    confirm.textContent = t("scheduleConfirm");
-    form.append(label, picker, hint, confirm);
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const selectedTime = new Date(picker.value);
-      if (!picker.value || !Number.isFinite(selectedTime.getTime()) || selectedTime.getTime() <= Date.now()) {
-        void botReply(t("scheduleInvalid"), []);
-        return;
-      }
-      confirm.disabled = true;
-      chatState.deliveryMode = "scheduled";
-      chatState.deliveryAt = selectedTime.toISOString();
-      chatState.currentStep = "complete";
-      appendMessage("user", formatDeliveryTime(chatState.deliveryAt));
-      void completeCheckout();
-    });
-    elements.messages.append(form);
-    scrollMessagesToBottom();
-    picker.focus();
-  }
-
-  async function beginCheckout() {
+  function beginCheckout() {
     if (!chatState.cart.length) {
-      await botReply(t("checkoutEmpty"), suggestionsForStep());
+      void botReply(t("checkoutEmpty"), suggestionsForStep());
       return;
     }
-    chatState.deliveryMode = null;
-    chatState.deliveryAt = null;
-    chatState.currentStep = "address";
-    await botReply(t("addressPrompt"), []);
-  }
-
-  async function finishCheckout(address) {
-    if (address.trim().length < 8) {
-      await botReply(t("addressInvalid"), []);
-      return;
-    }
-    chatState.deliveryAddress = address.trim();
-    chatState.currentStep = "delivery_method";
-    await botReply(t("deliveryChoicePrompt"), deliveryOptions());
-  }
-
-  async function completeCheckout() {
-    appendBill();
-    if (chatState.deliveryMode === "scheduled") {
-      await botReply(t("scheduleConfirmation", {
-        time: formatDeliveryTime(chatState.deliveryAt)
-      }), [actionOption("start")]);
-      return;
-    }
-    await botReply(t("searching"), []);
-    await delay(3000);
-    await botReply(t("driverFound"), [actionOption("start")]);
+    window.dispatchEvent(new Event("partpilot:open-checkout"));
   }
 
   // Advance the small state machine from button selections or free-form messages.
@@ -650,9 +487,6 @@
       chatState.selectedModel = null;
       chatState.selectedYear = null;
       chatState.selectedRegion = null;
-      chatState.deliveryAddress = "";
-      chatState.deliveryMode = null;
-      chatState.deliveryAt = null;
       chatState.cart = [];
       updateCartCount();
       await botReply(t("newOrder"), suggestionsForStep());
@@ -663,37 +497,8 @@
       await botReply(t("chooseRegion"), optionsForRegions());
       return;
     }
-    if (input === "__checkout" ||
-        (isCheckoutRequest(input) && !["delivery_method", "delivery_time"].includes(chatState.currentStep))) {
-      await beginCheckout();
-      return;
-    }
-    if (chatState.currentStep === "address") {
-      await finishCheckout(input);
-      return;
-    }
-    if (chatState.currentStep === "delivery_method") {
-      const deliveryChoice = normalize(input);
-      if (input === "__deliver_now" ||
-          ["now", "immediately", "deliver now", "deliver immediately", "as soon as possible", "الآن", "حالا", "فوري"].includes(deliveryChoice)) {
-        chatState.deliveryMode = "immediate";
-        chatState.deliveryAt = null;
-        chatState.currentStep = "complete";
-        await completeCheckout();
-        return;
-      }
-      if (input === "__schedule_delivery" ||
-          ["later", "schedule", "schedule delivery", "choose delivery time", "وقت محدد", "اختيار موعد للتوصيل", "لاحقا"].includes(deliveryChoice)) {
-        chatState.currentStep = "delivery_time";
-        await botReply(t("schedulePrompt"), []);
-        appendSchedulePicker();
-        return;
-      }
-      await botReply(t("notUnderstood"), deliveryOptions());
-      return;
-    }
-    if (chatState.currentStep === "delivery_time") {
-      await botReply(t("scheduleUsePicker"), []);
+    if (input === "__checkout" || isCheckoutRequest(input)) {
+      beginCheckout();
       return;
     }
 
@@ -744,10 +549,6 @@
       return;
     }
 
-    if (chatState.currentStep === "complete") {
-      await botReply(t("notUnderstood"), suggestionsForStep());
-      return;
-    }
     await botReply(t("notUnderstood"), suggestionsForStep());
   }
 
@@ -772,18 +573,10 @@
       return;
     }
     if (!chatState.initialized) initialize();
-    openChat();
     const cartPart = { ...part, price_egp: Number(part.price_egp) };
-    if (chatState.busy) {
-      chatState.cart.push(cartPart);
-      updateCartCount();
-      appendMessage("bot", t("cartAdded", {
-        part: formatPartLabel(cartPart),
-        count: chatState.cart.length
-      }));
-      return;
-    }
-    void addToCart(cartPart, null);
+    chatState.cart.push(cartPart);
+    chatState.currentStep = "parts";
+    updateCartCount();
   }
 
   function applyLanguage() {
@@ -821,6 +614,20 @@
     void botReply(t("welcome"), brands);
   }
 
+  window.partPilotCart = Object.freeze({
+    getItems: () => chatState.cart.map((item) => ({ ...item })),
+    remove: (index) => {
+      if (!Number.isInteger(index) || index < 0 || index >= chatState.cart.length) return;
+      chatState.cart.splice(index, 1);
+      updateCartCount();
+    },
+    clear: () => {
+      if (!chatState.cart.length) return;
+      chatState.cart = [];
+      updateCartCount();
+    }
+  });
+
   elements.launcher.addEventListener("click", openChat);
   elements.close.addEventListener("click", closeChat);
   elements.cart.addEventListener("click", () => void viewCart());
@@ -828,6 +635,11 @@
   window.addEventListener("partpilot:open-cart", () => {
     openChat();
     void viewCart();
+  });
+  window.addEventListener("partpilot:checkout-complete", () => {
+    if (!elements.window.hidden && !chatState.busy) {
+      void botReply(t("demoOrderComplete"), [actionOption("start"), actionOption("shop")]);
+    }
   });
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
