@@ -230,6 +230,37 @@
     }
   };
   const REGION_LABELS = Object.fromEntries(REGIONS.map((region) => [region.key, region.label]));
+  const SESSION_STORAGE_KEY = "partpilot-browser-session-v1";
+
+  function readSessionData() {
+    const stored = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!stored) return {};
+    try {
+      const parsed = JSON.parse(stored);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.warn("Could not restore the saved browser session.", error);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      return {};
+    }
+  }
+
+  let sessionData = readSessionData();
+
+  function getSessionSection(section) {
+    const value = sessionData[section];
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  }
+
+  function saveSessionSection(section, value) {
+    sessionData = { ...sessionData, [section]: value };
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
+  }
+
+  function clearSessionData() {
+    sessionData = {};
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  }
 
   function getInitialTheme() {
     const savedTheme = localStorage.getItem("partpilot-theme");
@@ -287,6 +318,48 @@
     pageCart.setAttribute("aria-label", t("cart_count", { count: formattedCount }));
     const checkoutEntry = document.getElementById("parts-checkout-entry");
     if (checkoutEntry) checkoutEntry.hidden = currentCartCount === 0;
+  }
+
+  function restoreWizardSession() {
+    const saved = getSessionSection("wizard");
+    if (!saved) return;
+    const savedStep = Number(saved.step);
+    const requestedStep = Number.isInteger(savedStep) && savedStep >= 1 && savedStep <= 5
+      ? savedStep
+      : null;
+    const brand = state.rows.find((row) => row.brand === saved.brand);
+    if (!brand) return;
+    state.brand = brand.brand;
+    let maxStep = 2;
+
+    const model = state.rows.find((row) => row.brand === state.brand && row.model === saved.model);
+    if (!model) {
+      state.step = requestedStep ? Math.min(requestedStep, maxStep) : maxStep;
+      return;
+    }
+    state.model = model.model;
+    maxStep = 3;
+
+    const year = Number(saved.year);
+    const yearIsValid = Number.isInteger(year) && state.rows.some((row) =>
+      row.brand === state.brand && row.model === state.model &&
+      year >= row.year_from && year <= row.year_to);
+    if (!yearIsValid) {
+      state.step = requestedStep ? Math.min(requestedStep, maxStep) : maxStep;
+      return;
+    }
+    state.year = String(year);
+    maxStep = 4;
+
+    const regionIsValid = Object.prototype.hasOwnProperty.call(REGION_LABELS, saved.region) &&
+      state.rows.some((row) =>
+        row.brand === state.brand && row.model === state.model &&
+        year >= row.year_from && year <= row.year_to && row.region === saved.region);
+    if (regionIsValid) {
+      state.region = saved.region;
+      maxStep = 5;
+    }
+    state.step = requestedStep ? Math.min(requestedStep, maxStep) : maxStep;
   }
 
   function updateThemeToggle() {
@@ -489,6 +562,7 @@
         errorText: errorKey ? "" : error.message
       });
     }
+    restoreWizardSession();
     render();
     window.dispatchEvent(new Event("partpilot:catalogue-ready"));
   }
@@ -524,7 +598,10 @@
   window.partPilotApp = Object.freeze({
     getRows: () => state.rows.map((row) => ({ ...row })),
     getRegions: () => REGIONS.map(({ key }) => ({ key, label: t(key) })),
-    getLanguage: () => state.language
+    getLanguage: () => state.language,
+    getSessionSection,
+    saveSessionSection,
+    startNewSession
   });
 
   // Keep the progress meter, breadcrumbs, and caption aligned with the current step.
@@ -553,6 +630,13 @@
     else if (state.step === 3) renderYears();
     else if (state.step === 4) renderRegions();
     else renderParts();
+    saveSessionSection("wizard", {
+      step: state.step,
+      brand: state.brand,
+      model: state.model,
+      year: state.year,
+      region: state.region
+    });
   }
 
   function renderBrands() {
@@ -818,7 +902,7 @@
       ${groups.length ? `<div class="checkout-entry" id="parts-checkout-entry"${currentCartCount ? "" : " hidden"}><button class="button button-primary" id="parts-checkout-button" type="button">${escapeHtml(t("review_cart_checkout"))}</button></div>` : ""}
       <div class="step-footer"><button class="button button-quiet" type="button" data-back>${escapeHtml(t("back_diagram"))}</button><button class="button button-outline" type="button" data-reset>${escapeHtml(t("start_over"))}</button></div>`;
     content.querySelector("[data-back]").addEventListener("click", () => moveToStep(4));
-    content.querySelector("[data-reset]").addEventListener("click", resetWizard);
+    content.querySelector("[data-reset]").addEventListener("click", startNewSession);
     const changeRegionButton = content.querySelector("[data-change-region]");
     if (changeRegionButton) changeRegionButton.addEventListener("click", () => moveToStep(4));
     const checkoutButton = content.querySelector("#parts-checkout-button");
@@ -931,6 +1015,12 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function startNewSession() {
+    clearSessionData();
+    resetWizard();
+    window.dispatchEvent(new Event("partpilot:new-session"));
+  }
+
   function uniqueValues(values) {
     return [...new Set(values.filter(Boolean))];
   }
@@ -945,7 +1035,7 @@
     return escapeHtml(value);
   }
 
-  document.getElementById("start-over").addEventListener("click", resetWizard);
+  document.getElementById("start-over").addEventListener("click", startNewSession);
   pageCart.addEventListener("click", () => window.dispatchEvent(new Event("partpilot:open-checkout")));
   window.addEventListener("partpilot:cart-updated", (event) => {
     updatePageCartCount(event.detail && event.detail.count);

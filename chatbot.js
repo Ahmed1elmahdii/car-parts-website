@@ -1,4 +1,4 @@
-/* Parts assistant: catalogue search, in-memory cart, and demo checkout. */
+/* Parts assistant: catalogue search, tab-session cart, and demo checkout. */
 (() => {
   "use strict";
 
@@ -45,7 +45,6 @@
       checkoutEmpty: "Add at least one available part before checkout.",
       demoOrderComplete: "Demo checkout complete. No order was submitted and no payment was taken.",
       cartContinue: "Continue shopping", subtotal: "Subtotal",
-      newOrder: "Your demo cart has been cleared. What is your car brand?",
       fallbackBrand: "There are no vehicles in the catalogue yet.",
       itemCount: "{count} item(s)"
     },
@@ -70,13 +69,12 @@
       checkoutEmpty: "أضف قطعة واحدة متاحة على الأقل قبل إتمام الشراء.",
       demoOrderComplete: "اكتملت تجربة الطلب. لم يتم إرسال طلب أو تحصيل أي مبلغ.",
       cartContinue: "متابعة التسوق", subtotal: "المجموع الفرعي",
-      newOrder: "تم مسح سلة التجربة. ما ماركة سيارتك؟",
       fallbackBrand: "لا توجد سيارات في الكتالوج حتى الآن.",
       itemCount: "{count} قطعة"
     }
   };
 
-  // The cart lives only in this page session; checkout does not submit an order.
+  // The cart is kept in this tab's browser session; checkout does not submit an order.
   const chatState = {
     currentStep: "brand",
     selectedBrand: null,
@@ -88,10 +86,33 @@
     language: app.getLanguage(),
     busy: false,
     initialized: false,
-    suggestions: []
+    suggestions: [],
+    history: []
   };
 
+  const MAX_HISTORY_ENTRIES = 100;
+  let sessionVersion = 0;
   let currencyFormatter = makeCurrencyFormatter(chatState.language);
+
+  function saveChatSession() {
+    if (!chatState.initialized) return;
+    app.saveSessionSection("chat", {
+      currentStep: chatState.currentStep,
+      selectedBrand: chatState.selectedBrand,
+      selectedModel: chatState.selectedModel,
+      selectedYear: chatState.selectedYear,
+      selectedRegion: chatState.selectedRegion,
+      cart: chatState.cart,
+      history: chatState.history,
+      suggestions: chatState.suggestions.map((option) => option.value)
+    });
+  }
+
+  function recordHistory(entry) {
+    chatState.history.push(entry);
+    if (chatState.history.length > MAX_HISTORY_ENTRIES) chatState.history.shift();
+    saveChatSession();
+  }
 
   function t(key, values) {
     let message = copy[chatState.language][key] || copy.en[key] || key;
@@ -212,7 +233,7 @@
     if (busy) renderSuggestions([]);
   }
 
-  function renderSuggestions(options) {
+  function renderSuggestions(options, persist = true) {
     chatState.suggestions = options;
     elements.suggestions.replaceChildren();
     options.forEach((option) => {
@@ -226,10 +247,11 @@
       });
       elements.suggestions.append(chip);
     });
+    if (persist) saveChatSession();
   }
 
   // Render all catalogue and customer text with textContent to keep CSV content inert.
-  function appendMessage(speaker, message) {
+  function appendMessage(speaker, message, persist = true) {
     const row = document.createElement("div");
     row.className = `chat-message chat-message--${speaker}`;
     const bubble = document.createElement("div");
@@ -238,6 +260,8 @@
     row.append(bubble);
     elements.messages.append(row);
     scrollMessagesToBottom();
+    if (persist) recordHistory({ type: "message", speaker, message });
+    else chatState.history.push({ type: "message", speaker, message });
   }
 
   function appendTypingIndicator() {
@@ -263,10 +287,12 @@
   }
 
   async function botReply(message, options) {
+    const replyVersion = sessionVersion;
     setBusy(true);
     const typing = appendTypingIndicator();
     await delay(1000);
     typing.remove();
+    if (replyVersion !== sessionVersion) return;
     appendMessage("bot", message);
     setBusy(false);
     renderSuggestions(options);
@@ -346,7 +372,7 @@
   }
 
   // Product cards and billing rows are assembled as DOM nodes, not HTML strings.
-  function appendPartGroup(group) {
+  function appendPartGroup(group, persist = true) {
     const part = group.part;
     const card = document.createElement("article");
     card.className = "chat-part-card";
@@ -388,7 +414,12 @@
         const addButton = document.createElement("button");
         addButton.className = "chat-add-button";
         addButton.type = "button";
-        addButton.textContent = t("add");
+        const alreadyAdded = chatState.cart.some((item) =>
+          item.part_number === offer.part_number &&
+          item.price_egp === offer.price_egp &&
+          item.price_tier === offer.price_tier);
+        addButton.disabled = alreadyAdded;
+        addButton.textContent = t(alreadyAdded ? "added" : "add");
         addButton.addEventListener("click", () => {
           if (!chatState.busy) void addToCart(offer, addButton);
         });
@@ -399,6 +430,8 @@
     card.append(name, number, description, offers);
     elements.messages.append(card);
     scrollMessagesToBottom();
+    if (persist) recordHistory({ type: "part-group", group });
+    else chatState.history.push({ type: "part-group", group });
   }
 
   async function addToCart(part, button) {
@@ -456,10 +489,12 @@
       await botReply(t("cartEmpty"), suggestionsForStep());
       return;
     }
+    const replyVersion = sessionVersion;
     setBusy(true);
     const typing = appendTypingIndicator();
     await delay(1000);
     typing.remove();
+    if (replyVersion !== sessionVersion) return;
     appendCartSummary();
     setBusy(false);
     renderSuggestions([actionOption("checkout"), actionOption("shop")]);
@@ -482,14 +517,7 @@
     appendMessage("user", visibleText || input);
 
     if (input === "__start_over") {
-      chatState.currentStep = "brand";
-      chatState.selectedBrand = null;
-      chatState.selectedModel = null;
-      chatState.selectedYear = null;
-      chatState.selectedRegion = null;
-      chatState.cart = [];
-      updateCartCount();
-      await botReply(t("newOrder"), suggestionsForStep());
+      app.startNewSession();
       return;
     }
     if (input === "__shop_more" || input === "__continue") {
@@ -597,6 +625,106 @@
     if (chatState.initialized && !chatState.busy) renderSuggestions(suggestionsForStep());
   }
 
+  function resolveCataloguePart(savedPart) {
+    if (!savedPart || typeof savedPart !== "object") return null;
+    const price = Number(savedPart.price_egp);
+    if (!Number.isFinite(price)) return null;
+    return chatState.rows.find((part) =>
+      part.part_number === savedPart.part_number &&
+      part.brand === savedPart.brand &&
+      part.model === savedPart.model &&
+      part.part_name === savedPart.part_name &&
+      part.region === savedPart.region &&
+      part.price_egp === price &&
+      !/out of stock|unavailable|غير متوفر/i.test(part.stock_status)
+    ) || null;
+  }
+
+  function restoreChatHistory(history) {
+    if (!Array.isArray(history)) return;
+    history.slice(-MAX_HISTORY_ENTRIES).forEach((entry) => {
+      if (!entry || typeof entry !== "object") return;
+      if ((entry.type === "message") &&
+          (entry.speaker === "bot" || entry.speaker === "user") &&
+          typeof entry.message === "string") {
+        appendMessage(entry.speaker, entry.message, false);
+        return;
+      }
+      if (entry.type !== "part-group" || !entry.group ||
+          !Array.isArray(entry.group.offers)) return;
+      const part = resolveCataloguePart(entry.group.part);
+      const offers = entry.group.offers
+        .map((offer) => {
+          const offerPart = resolveCataloguePart(offer && offer.part);
+          return offerPart ? { part: offerPart } : null;
+        })
+        .filter(Boolean);
+      if (part && offers.length) appendPartGroup({ part, offers }, false);
+    });
+  }
+
+  function restoreChatSession() {
+    const saved = app.getSessionSection("chat");
+    if (!saved || !Array.isArray(saved.history)) return false;
+
+    if (optionsForBrands().some((option) => option.value === saved.selectedBrand)) {
+      chatState.selectedBrand = saved.selectedBrand;
+      const model = optionsForModels().find((option) => option.value === saved.selectedModel);
+      if (model) {
+        chatState.selectedModel = model.value;
+        const year = optionsForYears().find((option) => option.value === String(saved.selectedYear));
+        if (year) {
+          chatState.selectedYear = year.value;
+          const region = optionsForRegions().find((option) => option.value === saved.selectedRegion);
+          if (region) chatState.selectedRegion = region.value;
+        }
+      }
+    }
+
+    const validSteps = ["brand", "model", "year", "region", "parts"];
+    chatState.currentStep = validSteps.includes(saved.currentStep) ? saved.currentStep : "brand";
+    chatState.cart = Array.isArray(saved.cart)
+      ? saved.cart.map(resolveCataloguePart).filter(Boolean)
+      : [];
+    restoreChatHistory(saved.history);
+
+    const actionOptions = ["checkout", "shop", "start", "continue"].map(actionOption);
+    const availableOptions = [
+      ...optionsForBrands(),
+      ...optionsForModels(),
+      ...optionsForYears(),
+      ...optionsForRegions(),
+      ...actionOptions
+    ];
+    chatState.suggestions = Array.isArray(saved.suggestions)
+      ? saved.suggestions
+        .map((value) => availableOptions.find((option) => option.value === value))
+        .filter(Boolean)
+      : [];
+    return chatState.history.length > 0 || chatState.cart.length > 0 || Boolean(chatState.selectedBrand);
+  }
+
+  function resetChatSession() {
+    sessionVersion += 1;
+    chatState.currentStep = "brand";
+    chatState.selectedBrand = null;
+    chatState.selectedModel = null;
+    chatState.selectedYear = null;
+    chatState.selectedRegion = null;
+    chatState.cart = [];
+    chatState.history = [];
+    chatState.busy = false;
+    chatState.suggestions = [];
+    elements.messages.replaceChildren();
+    elements.input.value = "";
+    if (!chatState.initialized) return;
+    setBusy(false);
+    updateCartCount();
+    appendMessage("bot", t("welcome"));
+    renderSuggestions(optionsForBrands());
+    if (!elements.window.hidden) elements.input.focus();
+  }
+
   // Wait for the catalogue loader before showing brand suggestions.
   function initialize() {
     if (chatState.initialized) return;
@@ -605,6 +733,12 @@
     chatState.initialized = true;
     elements.input.disabled = false;
     elements.send.disabled = false;
+    if (restoreChatSession()) {
+      const savedSuggestions = chatState.suggestions;
+      updateCartCount();
+      renderSuggestions(savedSuggestions.length ? savedSuggestions : suggestionsForStep());
+      return;
+    }
     updateCartCount();
     const brands = optionsForBrands();
     if (!brands.length) {
@@ -636,6 +770,7 @@
     openChat();
     void viewCart();
   });
+  window.addEventListener("partpilot:new-session", resetChatSession);
   window.addEventListener("partpilot:checkout-complete", () => {
     if (!elements.window.hidden && !chatState.busy) {
       void botReply(t("demoOrderComplete"), [actionOption("start"), actionOption("shop")]);

@@ -179,6 +179,8 @@ Keep all the files in `assets/models/`; the app expects the local vehicle photos
 
 Available parts can be added to the shared cart from either the results page or the optional chat assistant. The header cart opens the same checkout form without opening chat; checkout from chat opens that form too. Users can preview contact and delivery details, choose a simulated Paymob or cash-on-delivery option, select immediate or scheduled delivery, and review a 50 EGP delivery fee. This is a front-end demo only: it does not submit or save orders, send addresses to a server, charge payments, or collect card details. Do not enter real personal or payment information. A live store requires a secure backend and a payment-provider integration; GitHub Pages alone cannot accept or verify payments. Prices are estimates rather than live supplier quotes, and the catalogue marks stock as `Check availability`.
 
+The car selection, chat history, and cart are preserved in the current browser tab when the page is refreshed. Use **Start over** or **Start another order** in chat to clear the session and begin again. Checkout contact and address fields are not saved.
+
 ## CSV format
 
 Use a UTF-8 CSV with the required columns below. The source-workbook fields `price_tier`, `unit`, and `source_part_number` are optional for other catalogues:
