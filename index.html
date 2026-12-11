@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="قطع غيار سيارات مصر">
+  <title>قطع غيار سيارات مصر</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/partpilot-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./chatbot.css">
+  <script defer src="./script.js"></script>
+  <script defer src="./chatbot.js"></script>
+</head>
+<body>
+  <!-- Page header and live data-source status -->
+  <header class="site-header">
+    <a class="brand-lockup" href="./index.html" aria-label="قطع غيار سيارات مصر" data-i18n-aria="home_label">
+      <img src="./assets/partpilot-mark.svg" alt="" width="42" height="42">
+      <span class="brand-wordmark" lang="ar" dir="rtl">قطع غيار سيارات مصر</span>
+    </a>
+    <div class="header-right">
+      <button class="button button-outline button-small page-cart" id="page-cart" type="button" aria-label="Cart (0)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+        <span class="page-cart-label" data-i18n="cart_label">Cart</span>
+        <span class="page-cart-count" id="page-cart-count" aria-live="polite">0</span>
+      </button>
+      <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="language_label">
+        <button class="language-option is-active" id="language-en" type="button" lang="en" aria-pressed="true">EN</button>
+        <button class="language-option" id="language-ar" type="button" lang="ar" aria-pressed="false">العربية</button>
+      </div>
+      <button class="button button-outline button-small theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <span class="theme-toggle-label">Dark mode</span>
+      </button>
+      <span class="market-label"><span class="market-dot"></span> <span data-i18n="market_label">Egypt parts finder</span></span>
+      <button class="button button-outline button-small" id="start-over" type="button" data-i18n="start_over">Start over</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Intro and database status -->
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow" data-i18n="eyebrow">YOUR CAR. THE RIGHT PART.</p>
+        <h1 data-i18n="hero_title">Find the part that fits.</h1>
+        <p class="intro-description" data-i18n="hero_description">Choose your vehicle and the area you need. We’ll find the matching parts and prices.</p>
+      </div>
+      <div class="intro-art" aria-hidden="true">
+        <span class="art-orbit orbit-one"></span>
+        <span class="art-orbit orbit-two"></span>
+        <img src="./assets/partpilot-mark.svg" alt="" width="112" height="112">
+        <span class="art-spark spark-one"></span>
+        <span class="art-spark spark-two"></span>
+      </div>
+    </section>
+
+    <div class="data-notice" id="data-notice" role="status" aria-live="polite">
+      <span class="notice-indicator"></span>
+      <span id="data-message" data-i18n="loading_catalogue">Loading your parts catalogue…</span>
+    </div>
+
+    <!-- Wizard progress and breadcrumb navigation -->
+    <section class="wizard-panel" aria-label="Car parts finder" data-i18n-aria="wizard_label">
+      <div class="wizard-topline">
+        <div class="step-count"><span id="step-number">01</span><span class="step-count-divider">/</span><span>05</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Wizard progress" data-i18n-aria="progress_label" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+          <span id="progress-fill"></span>
+        </div>
+        <div class="step-caption" id="step-caption">Select a brand</div>
+      </div>
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Your vehicle selection" data-i18n-aria="breadcrumbs_label"></nav>
+
+      <div class="wizard-content" id="wizard-content" aria-live="polite">
+        <div class="loading-state"><span class="spinner" aria-hidden="true"></span><span data-i18n="preparing">Preparing the parts finder…</span></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span data-i18n="footer_market">Built for drivers in Egypt</span>
+      <span data-i18n="footer_prices">Prices shown in EGP · Confirm fitment with your parts supplier</span>
+      <span class="footer-developers">
+        <span class="footer-developers-label" data-i18n="footer_developers">Developed by</span>
+        <span class="developer-names" dir="ltr">Ahmed Mahmoud · Mohamed Hamdy · Mohamed Abdelaleem</span>
+      </span>
+    </footer>
+  </main>
+
+    <!-- Floating parts assistant. Checkout and driver assignment are demo-only. -->
+    <div class="chatbot-widget" id="chatbot-widget">
+      <button class="chat-launcher" id="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-window">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.3 0-2.52-.33-3.59-.92L4 19l.96-4.34A7.46 7.46 0 0 1 4.5 11.5 7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg>
+        <span class="sr-only" id="chat-launcher-label">Open parts assistant</span>
+      </button>
+      <section class="chat-window" id="chat-window" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+        <header class="chat-header">
+          <button class="chat-back" id="chat-close" type="button" aria-label="Close chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="chat-avatar" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M5 19.5 7.3 13c.4-1.1 1.4-1.8 2.6-1.8h12.2c1.2 0 2.2.7 2.6 1.8l2.3 6.5v4H5z"/><path d="m10 13-1.4 4h14.8L22 13Z"/><circle cx="10" cy="23" r="2"/><circle cx="22" cy="23" r="2"/></svg>
+          </div>
+          <div class="chat-header-copy">
+            <strong id="chat-title">قطع غيار سيارات مصر</strong>
+            <span id="chat-online">Parts assistant</span>
+          </div>
+          <button class="chat-cart" id="chat-cart" type="button" aria-label="View cart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+            <span id="chat-cart-count" class="chat-cart-count" aria-live="polite">0</span>
+          </button>
+        </header>
+        <p class="chat-demo-note" id="chat-demo-note">Demo checkout only — no order is submitted.</p>
+        <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <div class="chat-compose-area">
+          <div class="chat-suggestions" id="chat-suggestions" role="group" aria-label="Suggestions"></div>
+          <form class="chat-compose" id="chat-form">
+            <label class="sr-only" id="chat-input-label" for="chat-input">Type a message</label>
+            <input id="chat-input" type="text" autocomplete="off" placeholder="Type a message" disabled>
+            <button class="chat-send" id="chat-send" type="submit" aria-label="Send message" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 20 18-8L3 4l2.3 6.2L15 12l-9.7 1.8Z"/></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+  <template id="car-diagram-template">
+    <div id="car-diagram-container" role="group">
+      <img class="car-diagram-image" src="./assets/car-regions.svg" alt="">
+      <div class="part-region part-region--engine" data-region="engine" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--front" data-region="front" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--front-suspension" data-region="front_suspension" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--rear" data-region="rear" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--rear-suspension" data-region="rear_suspension" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--left-side" data-region="left_side" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--right-side" data-region="right_side" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--wheels" data-region="wheels" role="button" tabindex="0">
+        <span class="wheel-hotspot wheel-hotspot--front-left" aria-hidden="true"></span>
+        <span class="wheel-hotspot wheel-hotspot--front-right" aria-hidden="true"></span>
+        <span class="wheel-hotspot wheel-hotspot--rear-left" aria-hidden="true"></span>
+        <span class="wheel-hotspot wheel-hotspot--rear-right" aria-hidden="true"></span>
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--interior" data-region="interior" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+      <div class="part-region part-region--electrical" data-region="electrical" role="button" tabindex="0">
+        <span class="part-region-label" aria-hidden="true"></span>
+        <span class="part-tooltip" aria-hidden="true"></span>
+      </div>
+    </div>
+  </template>
+</body>
+</html>

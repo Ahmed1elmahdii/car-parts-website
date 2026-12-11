@@ -1,0 +1,20 @@
+{
+  "id": "./index.html",
+  "name": "قطع غيار سيارات مصر",
+  "short_name": "قطع غيار مصر",
+  "description": "قطع غيار سيارات مصر",
+  "lang": "ar",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#101b2b",
+  "icons": [
+    {
+      "src": "./assets/partpilot-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
