@@ -451,7 +451,7 @@
       });
       const row = {};
       required.forEach((key) => { row[key] = normalized[key] == null ? "" : String(normalized[key]).trim(); });
-      ["price_tier", "unit", "source_part_number"].forEach((key) => {
+      ["price_tier", "unit", "source_part_number", "image_path"].forEach((key) => {
         row[key] = normalized[key] == null ? "" : String(normalized[key]).trim();
       });
       const rawYearFrom = row.year_from;
@@ -901,6 +901,9 @@
         </div>`}
       ${groups.length ? `<div class="checkout-entry" id="parts-checkout-entry"${currentCartCount ? "" : " hidden"}><button class="button button-primary" id="parts-checkout-button" type="button">${escapeHtml(t("review_cart_checkout"))}</button></div>` : ""}
       <div class="step-footer"><button class="button button-quiet" type="button" data-back>${escapeHtml(t("back_diagram"))}</button><button class="button button-outline" type="button" data-reset>${escapeHtml(t("start_over"))}</button></div>`;
+    content.querySelectorAll(".part-image").forEach((image) => {
+      image.addEventListener("error", () => image.remove(), { once: true });
+    });
     content.querySelector("[data-back]").addEventListener("click", () => moveToStep(4));
     content.querySelector("[data-reset]").addEventListener("click", startNewSession);
     const changeRegionButton = content.querySelector("[data-change-region]");
@@ -989,6 +992,7 @@
       </div>`;
     }).join("");
     return `<article class="part-card">
+      ${part.image_path ? `<img class="part-image" src="${escapeHtml(part.image_path)}" alt="${escapeHtml(part.part_name)}" loading="lazy" decoding="async">` : ""}
       <span class="part-category">${escapeHtml(regionLabel(part.region))}</span>
       <h3 class="part-name">${escapeHtml(part.part_name)}</h3>
       <p class="part-number">${escapeHtml(t("part_number", { number: displayPartNumber }))}</p>

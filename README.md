@@ -19,6 +19,8 @@ Model cards show locally stored real car photos from Wikimedia Commons. The 21 g
 - To add a photo for a model in your CSV, use the same filename pattern. If no matching image exists, the fallback illustration is shown.
 - `assets/models/ATTRIBUTION.csv` records the Commons source page, creator (or when Commons does not provide one), and license for each local vehicle photo. Preserve these credits when redistributing the photos; several are CC BY-SA. The Hyundai Matrix image is marked public domain by Commons, which does not provide a machine-readable author for that file.
 
+The supplied workbook's images are matched to the parts they depict (some were positioned beside the wrong labels in Excel). The 28 matching product images are stored in `assets/parts/` and appear in both the results page and chat assistant. The workbook has no suitable image for the inner CV joint or rear brake drums/rotors, so those cards intentionally have no photo until one is supplied. Image paths are linked to catalogue rows with the optional `image_path` CSV column.
+
 ### Interactive car diagram
 
 - The region picker uses the original, locally stored top-down illustration in `assets/car-regions.svg`; no image download or external asset is required.
@@ -47,7 +49,7 @@ The app uses its built-in quoted-CSV parser and local system-font fallbacks, so 
 
 ## Telegram bot
 
-`bot.py` provides a Telegram version of the parts-selection wizard in Egyptian Arabic and reads `parts_database.csv` from this folder. Model buttons show the year range on a separate line; matching supplier offers are grouped by part and marked with blue/orange indicators. Region names stay Arabic-only. It requires Python 3.10 or newer.
+`bot.py` provides a Telegram version of the parts-selection wizard in Egyptian Arabic and reads `parts_database.csv` from this folder. Model buttons show model names only, followed by a separate year-selection step. The parts list shows each part without supplier or price details; selecting a part opens its supplier options and prices. Each selection step has a button to return to the previous list. Summary and finalize-order buttons remain available while browsing; the summary lets users return to their current selection or continue checkout. Choosing an option sends the next menu as a new message at the bottom of the chat. Only buttons on the latest menu are accepted, and only for 10 minutes after that menu was sent; older or superseded menus offer a button to start a new session. Supplier types are marked with blue/orange indicators. Region names stay Arabic-only. It requires Python 3.10 or newer.
 
 1. In Telegram, open **@BotFather**, send `/newbot`, choose a display name and a unique username ending in `bot`, then copy the token BotFather returns. Keep that token private.
 2. Open PowerShell in this folder and install the dependencies:
@@ -108,6 +110,8 @@ car-parts-app/
 ├── README.md
 └── assets/
     ├── car-regions.svg
+    ├── parts/
+    │   └── part-01.png ... part-23.png, part-25.png ... part-27.png, part-29.png ... part-30.png
     ├── chevrolet.svg
     ├── fiat.svg
     ├── hyundai.svg
@@ -183,10 +187,10 @@ The car selection, chat history, and cart are preserved in the current browser t
 
 ## CSV format
 
-Use a UTF-8 CSV with the required columns below. The source-workbook fields `price_tier`, `unit`, and `source_part_number` are optional for other catalogues:
+Use a UTF-8 CSV with the required columns below. The source-workbook fields `price_tier`, `unit`, `source_part_number`, and `image_path` are optional for other catalogues. `image_path` is relative to the app folder; leave it blank when there is no suitable photo:
 
 ```csv
-brand,model,year_from,year_to,region,part_name,part_number,price_egp,stock_status,description,price_tier,unit,source_part_number
+brand,model,year_from,year_to,region,part_name,part_number,price_egp,stock_status,description,price_tier,unit,source_part_number,image_path
 ```
 
 Example:
@@ -200,7 +204,7 @@ Toyota,Corolla,2019,2022,front,Headlamp assembly,TOY-HL-1901,5400,Limited stock,
 
 - Add one row per part and fitment range. Repeat the brand, model, and year range for other parts.
 - `year_from` and `year_to` are inclusive integer model years. A selected year matches when it falls within that range.
-- Model choices show the inclusive year span from the catalogue (for example, `صني N16 (الشكل القديم) (2001-2006)`); the next step still asks the user to select the exact year.
+- Model choices appear only as buttons, without a text summary; the next step lists the inclusive years available from the catalogue so the user can select the exact year.
 - `region` must be one of: `engine`, `front`, `front_suspension`, `rear`, `rear_suspension`, `left_side`, `right_side`, `wheels`, `interior`, or `electrical`.
 - Keep `price_egp` numeric (for example `1250`); do not include thousands separators or currency text.
 - `stock_status` and `description` are displayed to the customer. CSV fields containing commas, quotes, or line breaks should be enclosed in double quotes; double quotes inside a field should be escaped by doubling them.

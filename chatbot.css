@@ -309,6 +309,16 @@
   line-height: 1.4;
 }
 
+.chat-part-image {
+  display: block;
+  width: 100%;
+  height: 118px;
+  margin-bottom: 8px;
+  border-radius: 7px;
+  background: #f7f8fa;
+  object-fit: contain;
+}
+
 .chat-part-number,
 .chat-part-stock {
   margin: 0 0 6px;

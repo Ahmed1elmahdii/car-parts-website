@@ -376,6 +376,16 @@
     const part = group.part;
     const card = document.createElement("article");
     card.className = "chat-part-card";
+    if (part.image_path) {
+      const image = document.createElement("img");
+      image.className = "chat-part-image";
+      image.src = part.image_path;
+      image.alt = part.part_name;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      card.append(image);
+    }
     const name = document.createElement("h3");
     name.textContent = part.part_name;
     const number = document.createElement("p");
