@@ -320,9 +320,20 @@
 }
 
 .chat-part-title-row .store-wishlist-button {
-  width: 28px;
-  height: 28px;
-  font-size: 17px;
+  max-width: 132px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 6px;
+  gap: 4px;
+  font-size: 9px;
+}
+
+.chat-part-title-row .store-wishlist-icon {
+  font-size: 14px;
+}
+
+.chat-part-title-row .store-wishlist-label {
+  white-space: normal;
 }
 
 .chat-part-image {

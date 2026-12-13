@@ -224,10 +224,13 @@
 
   function updateWishlistButton(buttonNode, part) {
     const saved = isWishlisted(part);
-    buttonNode.textContent = saved ? "♥" : "♡";
+    const label = t(saved ? "removeWishlist" : "addWishlist");
+    const icon = element("span", "store-wishlist-icon", saved ? "♥" : "♡");
+    icon.setAttribute("aria-hidden", "true");
+    buttonNode.replaceChildren(icon, element("span", "store-wishlist-label", label));
     buttonNode.setAttribute("aria-pressed", String(saved));
-    buttonNode.setAttribute("aria-label", t(saved ? "removeWishlist" : "addWishlist"));
-    buttonNode.title = t(saved ? "removeWishlist" : "addWishlist");
+    buttonNode.setAttribute("aria-label", label);
+    buttonNode.title = label;
     buttonNode.classList.toggle("is-saved", saved);
   }
 

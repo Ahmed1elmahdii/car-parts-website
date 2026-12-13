@@ -23,7 +23,7 @@ The updated workbook's 24 guide photos were matched to the parts they depict. Ei
 
 ## Local shopping tools
 
-The header provides a browser-local wishlist and tools to search by part number or browse the product photos, save a request for an unavailable part, look up a demo order, and search Google Maps for garages by area. The photo gallery is for manual visual matching; it does not identify parts with AI. A request photo is previewed in the page, but the file is neither uploaded nor saved; only the request text and photo filename are stored in this browser.
+Each product card has separate, labeled buttons to add that part to the wishlist or add a supplier offer to the cart. The header provides access to the browser-local wishlist and tools to search by part number or browse the product photos, save a request for an unavailable part, look up a demo order, and search Google Maps for garages by area. The photo gallery is for manual visual matching; it does not identify parts with AI. A request photo is previewed in the page, but the file is neither uploaded nor saved; only the request text and photo filename are stored in this browser.
 
 These are prototypes, not connected services. Wishlist entries, part requests, and demo tracking records stay in the current browser and are not sent to the shop or a supplier. Checkout does not save delivery contact/address details, send an order, or take payment. Tracking displays only the local demo record and cannot track delivery. Garage search opens an external Google Maps query; its results are not verified by the website. A database and service integrations are required for real requests, orders, payments, tracking, and garage-distance calculations.
 
