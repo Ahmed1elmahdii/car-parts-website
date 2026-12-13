@@ -303,10 +303,26 @@
   font-size: 10px;
 }
 
-.chat-part-card h3 {
+.chat-part-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.chat-part-title-row h3 {
+  min-width: 0;
+  flex: 1;
   margin: 0 0 4px;
   font-size: 12px;
   line-height: 1.4;
+}
+
+.chat-part-title-row .store-wishlist-button {
+  width: 28px;
+  height: 28px;
+  font-size: 17px;
 }
 
 .chat-part-image {

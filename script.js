@@ -146,6 +146,11 @@
       document_description: "Find compatible spare parts for your car in Egypt.",
       market_label: "Egypt parts finder", start_over: "Start over",
       cart_label: "Cart", cart_count: "Cart ({count})",
+      wishlist_label: "Wishlist", tools_label: "Tools",
+      search_parts: "Search by part number / photo",
+      request_part: "Request an unavailable part",
+      track_order: "Track a demo order",
+      nearby_garage: "Find a nearby garage",
       add_to_cart: "Add to cart", added_to_cart: "Added to cart",
       review_cart_checkout: "Review cart & checkout",
       eyebrow: "YOUR CAR. THE RIGHT PART.", hero_title: "Find the part that fits.",
@@ -191,6 +196,11 @@
       document_description: "ابحث عن قطع الغيار المناسبة لسيارتك في مصر.",
       market_label: "دليل قطع غيار السيارات في مصر", start_over: "ابدأ من جديد",
       cart_label: "السلة", cart_count: "السلة ({count})",
+      wishlist_label: "قائمة الأمنيات", tools_label: "أدوات",
+      search_parts: "ابحث برقم القطعة أو صورتها",
+      request_part: "اطلب قطعة غير متوفرة",
+      track_order: "تتبّع طلبًا تجريبيًا",
+      nearby_garage: "ابحث عن أقرب مركز صيانة",
       add_to_cart: "أضف إلى السلة", added_to_cart: "تمت الإضافة إلى السلة",
       review_cart_checkout: "مراجعة السلة وإتمام الطلب",
       eyebrow: "سيارتك. القطعة المناسبة.", hero_title: "اعثر على القطعة المناسبة لسيارتك.",
@@ -904,6 +914,12 @@
     content.querySelectorAll(".part-image").forEach((image) => {
       image.addEventListener("error", () => image.remove(), { once: true });
     });
+    content.querySelectorAll("[data-wishlist-part]").forEach((button) => {
+      const group = groups[Number(button.dataset.wishlistPart)];
+      if (group && window.partPilotTools) {
+        window.partPilotTools.bindWishlistButton(button, group.part);
+      }
+    });
     content.querySelector("[data-back]").addEventListener("click", () => moveToStep(4));
     content.querySelector("[data-reset]").addEventListener("click", startNewSession);
     const changeRegionButton = content.querySelector("[data-change-region]");
@@ -960,12 +976,13 @@
     }));
   }
 
-  function renderPartCard(group) {
+  function renderPartCard(group, groupIndex) {
     const part = group.part;
     const description = state.dataMode === "sample"
       ? t("compatible_part", { brand: part.brand, model: part.model })
       : part.description;
     const displayPartNumber = part.source_part_number || part.part_number;
+    const wishlisted = Boolean(window.partPilotTools && window.partPilotTools.isWishlisted(part));
     const productDetails = [part.unit ? `${t("unit_label")}: ${part.unit}` : ""]
       .filter(Boolean)
       .join(" · ");
@@ -994,7 +1011,10 @@
     return `<article class="part-card">
       ${part.image_path ? `<img class="part-image" src="${escapeHtml(part.image_path)}" alt="${escapeHtml(part.part_name)}" loading="lazy" decoding="async">` : ""}
       <span class="part-category">${escapeHtml(regionLabel(part.region))}</span>
-      <h3 class="part-name">${escapeHtml(part.part_name)}</h3>
+      <div class="part-card-title-row">
+        <h3 class="part-name">${escapeHtml(part.part_name)}</h3>
+        <button class="part-wishlist-button" type="button" data-wishlist-part="${groupIndex}" aria-pressed="${wishlisted}">${wishlisted ? "♥" : "♡"}</button>
+      </div>
       <p class="part-number">${escapeHtml(t("part_number", { number: displayPartNumber }))}</p>
       ${productDetails ? `<p class="part-description">${escapeHtml(productDetails)}</p>` : ""}
       <p class="part-description">${escapeHtml(description)}</p>

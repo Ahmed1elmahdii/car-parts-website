@@ -11,9 +11,11 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./chatbot.css">
   <link rel="stylesheet" href="./checkout.css">
+  <link rel="stylesheet" href="./store-tools.css">
   <script defer src="./script.js"></script>
   <script defer src="./chatbot.js"></script>
   <script defer src="./checkout.js"></script>
+  <script defer src="./store-tools.js"></script>
 </head>
 <body>
   <!-- Page header and live data-source status -->
@@ -28,6 +30,23 @@
         <span class="page-cart-label" data-i18n="cart_label">Cart</span>
         <span class="page-cart-count" id="page-cart-count" aria-live="polite">0</span>
       </button>
+      <button class="button button-outline button-small page-wishlist" id="page-wishlist" type="button" aria-label="Wishlist (0)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg>
+        <span class="page-wishlist-label" data-i18n="wishlist_label">Wishlist</span>
+        <span class="page-wishlist-count" id="page-wishlist-count" aria-live="polite">0</span>
+      </button>
+      <details class="store-tools-menu" id="store-tools-menu">
+        <summary class="button button-outline button-small" aria-label="Shopping tools" data-i18n-aria="tools_label">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="10" cy="17" r="1.5"/></svg>
+          <span class="store-tools-menu-label" data-i18n="tools_label">Tools</span>
+        </summary>
+        <div class="store-tools-menu-items">
+          <button type="button" data-tool-open="search" data-i18n="search_parts">Search by part number / photo</button>
+          <button type="button" data-tool-open="request" data-i18n="request_part">Request an unavailable part</button>
+          <button type="button" data-tool-open="track" data-i18n="track_order">Track a demo order</button>
+          <button type="button" data-tool-open="garage" data-i18n="nearby_garage">Find a nearby garage</button>
+        </div>
+      </details>
       <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="language_label">
         <button class="language-option is-active" id="language-en" type="button" lang="en" aria-pressed="true">EN</button>
         <button class="language-option" id="language-ar" type="button" lang="ar" aria-pressed="false">العربية</button>
@@ -203,6 +222,7 @@
             <button class="button button-outline" id="checkout-cancel" type="button" data-checkout-copy="cancel">Continue shopping</button>
             <button class="button button-primary" id="checkout-submit" type="submit" data-checkout-copy="placeOrder">Place demo order</button>
           </div>
+          <p class="checkout-storage-error" id="checkout-storage-error" role="alert" hidden></p>
         </form>
 
         <aside class="checkout-summary" aria-labelledby="checkout-summary-title">
@@ -222,8 +242,24 @@
         <h3 data-checkout-copy="confirmationTitle">Demo checkout complete</h3>
         <p data-checkout-copy="confirmationBody">This was only a preview. No order was submitted, no payment was taken, and your address was not saved.</p>
         <p class="checkout-confirmation-payment" id="checkout-confirmation-payment"></p>
+        <p class="checkout-confirmation-order" id="checkout-confirmation-order"></p>
+        <button class="button button-outline checkout-track-order" id="checkout-track-order" type="button" data-checkout-copy="trackDemoOrder">View local demo tracking</button>
         <button class="button button-primary" id="checkout-done" type="button" data-checkout-copy="done">Continue shopping</button>
       </section>
+    </div>
+  </section>
+
+  <section class="store-tools-overlay" id="store-tools-overlay" role="dialog" aria-modal="true" aria-labelledby="store-tools-title" hidden>
+    <div class="store-tools-panel">
+      <header class="store-tools-header">
+        <div>
+          <p class="store-tools-eyebrow" id="store-tools-eyebrow">Local demo tools</p>
+          <h2 id="store-tools-title">Shopping tools</h2>
+        </div>
+        <button class="store-tools-close" id="store-tools-close" type="button" aria-label="Close">×</button>
+      </header>
+      <div class="store-tools-content" id="store-tools-content"></div>
+      <p class="store-tools-feedback" id="store-tools-feedback" role="status" aria-live="polite" hidden></p>
     </div>
   </section>
 

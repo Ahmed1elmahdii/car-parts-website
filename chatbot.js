@@ -388,6 +388,9 @@
     }
     const name = document.createElement("h3");
     name.textContent = part.part_name;
+    const titleRow = document.createElement("div");
+    titleRow.className = "chat-part-title-row";
+    titleRow.append(name, window.partPilotTools.createWishlistButton(part));
     const number = document.createElement("p");
     number.className = "chat-part-number";
     number.textContent = part.source_part_number || part.part_number;
@@ -437,7 +440,7 @@
       }
       offers.append(offerCard);
     });
-    card.append(name, number, description, offers);
+    card.append(titleRow, number, description, offers);
     elements.messages.append(card);
     scrollMessagesToBottom();
     if (persist) recordHistory({ type: "part-group", group });

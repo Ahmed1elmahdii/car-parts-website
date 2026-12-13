@@ -19,7 +19,13 @@ Model cards show locally stored real car photos from Wikimedia Commons. The 21 g
 - To add a photo for a model in your CSV, use the same filename pattern. If no matching image exists, the fallback illustration is shown.
 - `assets/models/ATTRIBUTION.csv` records the Commons source page, creator (or when Commons does not provide one), and license for each local vehicle photo. Preserve these credits when redistributing the photos; several are CC BY-SA. The Hyundai Matrix image is marked public domain by Commons, which does not provide a machine-readable author for that file.
 
-The supplied workbook's images are matched to the parts they depict (some were positioned beside the wrong labels in Excel). The 28 matching product images are stored in `assets/parts/` and appear in both the results page and chat assistant. The workbook has no suitable image for the inner CV joint or rear brake drums/rotors, so those cards intentionally have no photo until one is supplied. Image paths are linked to catalogue rows with the optional `image_path` CSV column.
+The updated workbook's 24 guide photos were matched to the parts they depict. Eighteen images cover 19 existing catalogue part types; the combined front-brake photo is shared by the front-pad and front-disc entries. Technical descriptions from the workbook are applied to those matching entries. Six workbook parts have no matching catalogue product, so they were not added without verified fitment and pricing. Unmatched catalogue products intentionally have no photo. The workbook update did not change catalogue prices. Image paths use the optional `image_path` CSV column.
+
+## Local shopping tools
+
+The header provides a browser-local wishlist and tools to search by part number or browse the product photos, save a request for an unavailable part, look up a demo order, and search Google Maps for garages by area. The photo gallery is for manual visual matching; it does not identify parts with AI. A request photo is previewed in the page, but the file is neither uploaded nor saved; only the request text and photo filename are stored in this browser.
+
+These are prototypes, not connected services. Wishlist entries, part requests, and demo tracking records stay in the current browser and are not sent to the shop or a supplier. Checkout does not save delivery contact/address details, send an order, or take payment. Tracking displays only the local demo record and cannot track delivery. Garage search opens an external Google Maps query; its results are not verified by the website. A database and service integrations are required for real requests, orders, payments, tracking, and garage-distance calculations.
 
 ### Interactive car diagram
 
@@ -102,6 +108,8 @@ car-parts-app/
 ├── chatbot.js
 ├── checkout.css
 ├── checkout.js
+├── store-tools.css
+├── store-tools.js
 ├── start.bat
 ├── manifest.json
 ├── bot.py
@@ -111,7 +119,7 @@ car-parts-app/
 └── assets/
     ├── car-regions.svg
     ├── parts/
-    │   └── part-01.png ... part-23.png, part-25.png ... part-27.png, part-29.png ... part-30.png
+    │   └── part-01.png ... part-12.png, part-14.png, part-15.png, part-18.png, part-19.png, part-20.png, part-23.png, part-27.png
     ├── chevrolet.svg
     ├── fiat.svg
     ├── hyundai.svg

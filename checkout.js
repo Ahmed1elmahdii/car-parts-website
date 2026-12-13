@@ -21,6 +21,9 @@
     total: document.getElementById("checkout-total"),
     confirmation: document.getElementById("checkout-confirmation"),
     confirmationPayment: document.getElementById("checkout-confirmation-payment"),
+    confirmationOrder: document.getElementById("checkout-confirmation-order"),
+    trackOrder: document.getElementById("checkout-track-order"),
+    storageError: document.getElementById("checkout-storage-error"),
     done: document.getElementById("checkout-done")
   };
 
@@ -61,6 +64,8 @@
       confirmationBody: "This was only a preview. No order was submitted, no payment was taken, and your address was not saved.",
       paymobSelected: "Selected method: Paymob demo. No payment was made.",
       cashSelected: "Selected method: cash on delivery demo. No order was sent.",
+      trackDemoOrder: "View local demo tracking",
+      trackingSaveError: "The demo order could not be saved for local tracking. Nothing was placed.",
       done: "Continue shopping",
       invalidSchedule: "Choose a delivery time in the future."
     },
@@ -99,6 +104,8 @@
       confirmationBody: "كانت هذه معاينة فقط. لم يتم إرسال طلب أو تحصيل أي مبلغ، ولم يُحفظ عنوانك.",
       paymobSelected: "الطريقة المختارة: Paymob تجريبي. لم يتم الدفع.",
       cashSelected: "الطريقة المختارة: الدفع نقدًا عند الاستلام تجريبي. لم يُرسل طلب.",
+      trackDemoOrder: "عرض تتبّع الطلب التجريبي المحلي",
+      trackingSaveError: "تعذر حفظ الطلب التجريبي للتتبّع المحلي. لم يتم إنشاء الطلب.",
       done: "متابعة التسوق",
       invalidSchedule: "اختر موعد توصيل في المستقبل."
     }
@@ -200,6 +207,9 @@
     elements.form.hidden = false;
     elements.confirmation.hidden = true;
     elements.confirmationPayment.textContent = "";
+    elements.confirmationOrder.textContent = "";
+    delete elements.confirmationOrder.dataset.orderId;
+    elements.storageError.hidden = true;
     elements.form.reset();
     updateScheduleField();
     elements.overlay.hidden = false;
@@ -237,9 +247,27 @@
 
     elements.deliveryAt.setCustomValidity("");
     const paymentMethod = elements.form.elements.payment.value;
+    const subtotal = items.reduce((sum, item) => sum + Number(item.price_egp || 0), 0);
+    let orderId;
+    try {
+      orderId = window.partPilotTools.saveDemoOrder({
+        items,
+        total: subtotal + DELIVERY_FEE,
+        paymentMethod,
+        deliveryMode: scheduled ? "scheduled" : "immediate"
+      });
+    } catch (error) {
+      console.error("Could not save the demo order for local tracking.", error);
+      elements.storageError.textContent = t("trackingSaveError");
+      elements.storageError.hidden = false;
+      return;
+    }
+
     elements.confirmationPayment.textContent = t(
       paymentMethod === "paymob-demo" ? "paymobSelected" : "cashSelected"
     );
+    elements.confirmationOrder.textContent = `${t("trackDemoOrder")}: ${orderId}`;
+    elements.confirmationOrder.dataset.orderId = orderId;
     elements.form.reset();
     updateScheduleField();
     elements.form.hidden = true;
@@ -248,13 +276,18 @@
     elements.confirmation.focus();
     cart.clear();
     window.dispatchEvent(new CustomEvent("partpilot:checkout-complete", {
-      detail: { paymentMethod, deliveryMode: scheduled ? "scheduled" : "immediate" }
+      detail: { paymentMethod, deliveryMode: scheduled ? "scheduled" : "immediate", orderId }
     }));
   }
 
   elements.close.addEventListener("click", closeCheckout);
   elements.cancel.addEventListener("click", closeCheckout);
   elements.done.addEventListener("click", closeCheckout);
+  elements.trackOrder.addEventListener("click", () => {
+    const orderId = elements.confirmationOrder.dataset.orderId;
+    closeCheckout();
+    window.dispatchEvent(new CustomEvent("partpilot:open-tracking", { detail: { orderId } }));
+  });
   elements.overlay.addEventListener("click", (event) => {
     if (event.target === elements.overlay) closeCheckout();
   });
